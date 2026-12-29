@@ -1,0 +1,17 @@
+{
+  "name": "originalitygate-deploy",
+  "version": "1.0.0",
+  "description": "Studionet deploy + e2e for OriginalityGate (simulated funds only)",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "genlayer-js": "^2.2.1"
+  },
+  "private": true,
+  "type": "module"
+}

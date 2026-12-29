@@ -1,0 +1,165 @@
+{
+  "checks": [
+    {
+      "name": "duplicate-exact",
+      "tx": "0x57597b8e24b36d0841dcaac158ea02d7851121086a6232aeae6ae8a48e566684",
+      "successful": true
+    },
+    {
+      "name": "derivative-reworded",
+      "tx": "0xe51c7a2578b79fedd7fc926c364de898c219b659f2110a83e449fec843adb0ed",
+      "successful": true
+    },
+    {
+      "name": "original-url",
+      "tx": "0x88a003104a9725d09df477673102e13cf6b2542ca6456ab1877859b01d4f69d0",
+      "successful": true
+    },
+    {
+      "name": "original-new-angle",
+      "tx": "0x051756aef4fef759b59ae3e99de7da590c0d04f90d5e92c06dda2133583a8115",
+      "successful": true
+    },
+    {
+      "name": "derivative-partial",
+      "tx": "0xfafc2df71add5ecf599031e9479900fe21c3280eed0b96481902f532778839e3",
+      "successful": true
+    }
+  ],
+  "guards": [
+    {
+      "name": "guard-empty",
+      "tx": "0x26e9557463398066902d7e8ab79e312d7ac9058456a9969239ca22a86f400b1a",
+      "successful": false,
+      "note": "reverted onchain"
+    },
+    {
+      "name": "guard-too-many-priors",
+      "tx": "0xab9ddf20331943909421695e07975fab184983a8a3cb02e9affefdd44013c019",
+      "successful": false,
+      "note": "reverted onchain"
+    }
+  ],
+  "tempAccount": "0xC9DaD9e14d41CB7e0B139EDB6aA4a2AD545832d5",
+  "deployTx": "0xf66401c0195c7d296007768e23575b860fe1a72ec503cb774814220a80e29f97",
+  "deploySuccessful": true,
+  "contractAddress": "0x2170Cf50cAAC319eDD18bf1B0FF5B2865647CA5e",
+  "deployer": "0xCF32857386C32a4048aD2817c639856b2C53F019",
+  "readback": {
+    "count": "5",
+    "stats": {
+      "total": 5,
+      "ORIGINAL": 2,
+      "DERIVATIVE": 1,
+      "DUPLICATE": 2,
+      "CANNOT_TELL": 0
+    },
+    "records": [
+      {
+        "id": 0,
+        "new_text": "I tracked my electricity bill for a month and the kettle was the real culprit, not the fridge. Morning tea cost more than the router running all night, and the washing machine barely showed up.",
+        "new_url": "",
+        "new_text_hash": "fnv1a32:aef0db98",
+        "priors": [
+          {
+            "text": "I tracked my electricity bill for a month and the kettle was the real culprit, not the fridge. Morning tea cost more than the router running all night, and the washing machine barely showed up.",
+            "url": ""
+          }
+        ],
+        "prior_count": 1,
+        "verdict": "DUPLICATE",
+        "similarity": 100,
+        "matched_prior": 0,
+        "reason": "Exact repeat of prior 0 (same text or same URL); judged deterministically, no LLM needed.",
+        "shared_elements": "identical submission",
+        "method": "exact-match",
+        "checked_by": "0xC9DaD9e14d41CB7e0B139EDB6aA4a2AD545832d5",
+        "checked_at": "2026-12-28T03:01:39.878007Z"
+      },
+      {
+        "id": 1,
+        "new_text": "After a month of watching my power bill, the kettle turned out to be the villain, not the fridge. Tea in the morning cost me more than the router running through the whole night, while the washing machine hardly registered.",
+        "new_url": "",
+        "new_text_hash": "fnv1a32:3e0a666c",
+        "priors": [
+          {
+            "text": "I tracked my electricity bill for a month and the kettle was the real culprit, not the fridge. Morning tea cost more than the router running all night, and the washing machine barely showed up.",
+            "url": ""
+          }
+        ],
+        "prior_count": 1,
+        "verdict": "DUPLICATE",
+        "similarity": 97,
+        "matched_prior": 0,
+        "reason": "The new submission repeats the same claims in the same order, with only minor wording changes. It adds no new angle or examples.",
+        "shared_elements": "Month-long electricity tracking; kettle rather than fridge as culprit; morning tea costs more than overnight router use; washing machine barely registers",
+        "method": "validator-consensus",
+        "checked_by": "0xC9DaD9e14d41CB7e0B139EDB6aA4a2AD545832d5",
+        "checked_at": "2026-12-28T03:02:20.275689Z"
+      },
+      {
+        "id": 2,
+        "new_text": "",
+        "new_url": "https://example.com/",
+        "new_text_hash": "fnv1a32:811c9dc5",
+        "priors": [
+          {
+            "text": "I tracked my electricity bill for a month and the kettle was the real culprit, not the fridge. Morning tea cost more than the router running all night, and the washing machine barely showed up.",
+            "url": ""
+          }
+        ],
+        "prior_count": 1,
+        "verdict": "ORIGINAL",
+        "similarity": 2,
+        "matched_prior": -1,
+        "reason": "The submission is the standard example.com placeholder notice in several languages. It shares no topic, angle, examples or wording with the prior, which is about household electricity costs. It is not a repeat of the prior, though it is boilerplate rather than creative work.",
+        "shared_elements": "",
+        "method": "validator-consensus",
+        "checked_by": "0xC9DaD9e14d41CB7e0B139EDB6aA4a2AD545832d5",
+        "checked_at": "2026-12-28T03:03:02.505698Z"
+      },
+      {
+        "id": 3,
+        "new_text": "My landlord banned space heaters, so I measured which room loses heat first on cold nights. It was the bathroom every single time, because the extractor fan never actually seals shut.",
+        "new_url": "",
+        "new_text_hash": "fnv1a32:76c0b3fa",
+        "priors": [
+          {
+            "text": "I tracked my electricity bill for a month and the kettle was the real culprit, not the fridge. Morning tea cost more than the router running all night, and the washing machine barely showed up.",
+            "url": ""
+          }
+        ],
+        "prior_count": 1,
+        "verdict": "ORIGINAL",
+        "similarity": 22,
+        "matched_prior": 0,
+        "reason": "The new submission investigates room heat loss caused by an unsealed bathroom extractor fan, rather than comparing appliances' electricity costs. The shared household-measurement setup does not amount to reusing the prior's core angle or argument.",
+        "shared_elements": "First-person household measurement; identifying an unexpected source of energy loss or expense",
+        "method": "validator-consensus",
+        "checked_by": "0xC9DaD9e14d41CB7e0B139EDB6aA4a2AD545832d5",
+        "checked_at": "2026-12-28T03:03:58.868818Z"
+      },
+      {
+        "id": 4,
+        "new_text": "Everyone in my building blames the fridge for high power bills, so I bought a plug meter to settle it. The fridge was innocent. The kettle, boiled six times a day for one cup at a time, was the expensive habit. My fix was boring: a thermos flask, filled once in the morning. Bill dropped, tea stayed hot, argument over.",
+        "new_url": "",
+        "new_text_hash": "fnv1a32:9474d3a1",
+        "priors": [
+          {
+            "text": "I tracked my electricity bill for a month and the kettle was the real culprit, not the fridge. Morning tea cost more than the router running all night, and the washing machine barely showed up.",
+            "url": ""
+          }
+        ],
+        "prior_count": 1,
+        "verdict": "DERIVATIVE",
+        "similarity": 73,
+        "matched_prior": 0,
+        "reason": "The new submission reuses the core reveal that electricity tracking clears the fridge and identifies the tea kettle as the real cost culprit. The building dispute and thermos solution add detail but do not replace that central angle and argument chain.",
+        "shared_elements": "Electricity-cost investigation; fridge wrongly blamed; kettle revealed as the culprit; tea-making habit",
+        "method": "validator-consensus",
+        "checked_by": "0xC9DaD9e14d41CB7e0B139EDB6aA4a2AD545832d5",
+        "checked_at": "2026-12-28T03:06:20.950587Z"
+      }
+    ]
+  }
+}
