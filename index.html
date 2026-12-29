@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OriginalityGate — Is this submission actually new?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='38' fill='none' stroke='%238b7cff' stroke-width='8'/%3E%3Ccircle cx='50' cy='50' r='18' fill='none' stroke='%232ee6a8' stroke-width='8'/%3E%3C/svg%3E">
+<meta name="description" content="An intelligent-contract primitive that judges whether a creator submission is ORIGINAL, DERIVATIVE or DUPLICATE against prior entries, with validator consensus on GenLayer.">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#141033;--panel:#1c1747;--panel2:#241d5c;--line:#3d3485;--ink:#efeaff;--mut:#a79fe0;--acc:#8b7cff;--grn:#2ee6a8;--amb:#ffb648;--red:#ff5d7a;--gry:#9aa3c7}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;
+background-image:linear-gradient(rgba(139,124,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(139,124,255,.07) 1px,transparent 1px);background-size:34px 34px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 34px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:10px}
+.logo{font-size:28px;letter-spacing:.5px}.logo b{color:var(--acc)}
+.logo small{display:block;font-size:11px;letter-spacing:3px;color:var(--mut);font-family:ui-monospace,monospace;margin-top:3px}
+.badge{border:1px solid var(--acc);color:var(--acc);padding:8px 14px;font-size:12px;letter-spacing:2px;font-family:ui-monospace,monospace}
+.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:26px;padding:38px 34px 10px;align-items:center}
+h1{font-size:64px;letter-spacing:-.5px;line-height:1.08;font-weight:normal}
+h1 em{color:var(--acc)}
+.hero p{color:var(--mut);font-size:18px;line-height:1.65;margin-top:16px;max-width:640px}
+.hero .cta{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap}
+.btn{background:var(--acc);color:#141033;border:0;padding:13px 22px;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.finger{display:flex;justify-content:center;position:relative}
+.finger::after{content:"";position:absolute;left:12%;right:12%;height:3px;background:var(--grn);box-shadow:0 0 18px var(--grn);animation:scan 2.6s ease-in-out infinite alternate}
+@keyframes scan{from{top:8%}to{top:88%}}
+.stamps{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.chip{border:1px solid var(--line);background:rgba(36,29,92,.75);color:var(--ink);padding:10px 14px;cursor:pointer;font-family:ui-monospace,monospace;font-size:12.5px;letter-spacing:1px}
+.chip:hover{border-color:var(--acc);transform:translateY(-1px)}
+.chip b{color:var(--grn)} .chip .a{color:var(--amb)} .chip .r{color:var(--red)}
+main{padding:22px 34px 34px;display:grid;gap:22px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:24px}
+h2{font-size:13px;letter-spacing:3px;color:var(--mut);font-family:ui-monospace,monospace;margin-bottom:16px}
+h2::before{content:"◉ ";color:var(--acc)}
+.panes{display:grid;grid-template-columns:1fr 90px 1fr;gap:14px;align-items:stretch}
+.pane{background:var(--panel2);border:1px solid var(--line);padding:16px}
+.pane h3{font-size:12px;letter-spacing:2px;color:var(--mut);font-family:ui-monospace,monospace;margin-bottom:10px}
+textarea,input{width:100%;background:#171240;border:1px solid var(--line);color:var(--ink);padding:11px;font-family:inherit;font-size:15px;line-height:1.5}
+textarea{min-height:118px;resize:vertical}
+label{font-size:11px;letter-spacing:2px;color:var(--mut);display:block;margin:12px 0 5px;font-family:ui-monospace,monospace}
+.vs{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--mut);font-family:ui-monospace,monospace;font-size:12px;text-align:center}
+.meter{width:14px;height:150px;background:#171240;border:1px solid var(--line);position:relative}
+.meter i{position:absolute;left:0;right:0;bottom:0;background:var(--acc);height:0;transition:height .5s}
+.prior{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.card{background:var(--panel2);border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:10px}
+.stamp{display:inline-block;padding:5px 12px;border:2px solid;font-family:ui-monospace,monospace;letter-spacing:2px;font-size:13px;transform:rotate(-2deg);width:fit-content}
+.ORIGINAL{color:var(--grn);border-color:var(--grn)}
+.DERIVATIVE{color:var(--amb);border-color:var(--amb)}
+.DUPLICATE{color:var(--red);border-color:var(--red)}
+.CANNOT_TELL{color:var(--gry);border-color:var(--gry)}
+.card p{color:var(--mut);line-height:1.6;font-size:15px}
+.card .q{color:var(--ink);font-style:italic}
+.sim{height:8px;background:#171240;border:1px solid var(--line)}
+.sim i{display:block;height:100%;background:var(--acc)}
+.card a,.panel a{color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.stat{background:var(--panel2);border:1px solid var(--line);padding:16px;text-align:center}
+.stat b{font-size:34px;display:block}
+.stat span{font-size:11px;letter-spacing:2px;color:var(--mut);font-family:ui-monospace,monospace}
+pre{background:#100b2e;border:1px solid var(--line);padding:16px;overflow-x:auto;font-size:13.5px;line-height:1.65;color:#cfc6ff}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.verdict{border:1px dashed var(--acc);padding:18px;margin-top:16px;display:none}
+.verdict p{color:var(--mut);line-height:1.65;margin-top:10px}
+footer{padding:20px 34px 34px;color:var(--mut);font-size:13.5px;line-height:1.8;border-top:1px solid var(--line)}
+@media(max-width:900px){.hero,.cols{grid-template-columns:1fr}.panes{grid-template-columns:1fr}.vs{flex-direction:row}.meter{width:150px;height:14px}.meter i{top:0;bottom:0;right:auto;height:auto!important}h1{font-size:38px}}
+</style></head><body>
+<header>
+  <div class="logo">Originality<b>Gate</b><small>FORENSICS LAB FOR CREATOR CAMPAIGNS</small></div>
+  <div class="badge">GENLAYER STUDIONET · LIVE CONTRACT</div>
+</header>
+
+<section class="hero">
+  <div>
+    <h1>Same topic is fine.<br><em>Same submission</em> is not.</h1>
+    <p>Every creator campaign has an originality problem, and today a human
+    or a black-box score decides it. OriginalityGate is an intelligent
+    contract any campaign can call: hand it a new entry plus up to five
+    prior ones, and GenLayer validators fetch, compare angle, structure
+    and examples, and must agree — <b>ORIGINAL</b>, <b>DERIVATIVE</b>,
+    <b>DUPLICATE</b>, or an honest <b>CANNOT_TELL</b>.</p>
+    <div class="cta">
+      <button class="btn" onclick="document.getElementById('lab').scrollIntoView({behavior:'smooth'})">Run a check ↓</button>
+      <button class="btn ghost" onclick="document.getElementById('samples').scrollIntoView({behavior:'smooth'})">See real verdicts</button>
+    </div>
+    <div class="stamps" aria-label="Verdicts">
+      <span class="stamp ORIGINAL">ORIGINAL ✓</span><span class="stamp DERIVATIVE">DERIVATIVE</span>
+      <span class="stamp DUPLICATE">DUPLICATE ✕</span><span class="stamp CANNOT_TELL">CANNOT_TELL</span>
+    </div>
+    <p style="font-size:14px;margin-top:18px">Try a case — one click fills the lab:</p>
+    <div class="stamps" style="margin-top:8px">
+      <button class="chip" data-case="exact">1 · <span class="r">COPY-PASTE</span></button>
+      <button class="chip" data-case="reword">2 · <span class="a">REWORDED</span></button>
+      <button class="chip" data-case="fresh">3 · <b>SAME TOPIC, NEW ANGLE</b></button>
+    </div>
+  </div>
+  <div class="finger" aria-hidden="true">
+    <svg width="240" height="300" viewBox="0 0 240 300" fill="none" stroke="#8b7cff" stroke-width="3" stroke-linecap="round">
+      <path d="M120 30 a90 90 0 0 1 90 90 v70"/><path d="M120 30 a90 90 0 0 0 -90 90 v80"/>
+      <path d="M120 55 a65 65 0 0 1 65 65 v80"/><path d="M120 55 a65 65 0 0 0 -65 65 v60"/>
+      <path d="M120 80 a40 40 0 0 1 40 40 v95"/><path d="M120 80 a40 40 0 0 0 -40 40 v45"/>
+      <path d="M120 105 a15 15 0 0 1 15 15 v110"/><path d="M120 105 a15 15 0 0 0 -15 15 v30"/>
+      <path d="M105 190 v55"/><path d="M80 215 v45"/><path d="M55 235 v35"/>
+      <circle cx="120" cy="128" r="5" fill="#2ee6a8" stroke="none"/>
+    </svg>
+  </div>
+</section>
+
+<main>
+<section class="panel" id="lab">
+  <h2>THE LAB — CHECK BEFORE YOU SUBMIT</h2>
+  <div class="panes">
+    <div class="pane">
+      <h3>NEW SUBMISSION</h3>
+      <textarea id="newText" placeholder="Paste the entry you are about to submit…"></textarea>
+      <label>OR ITS PUBLIC URL</label>
+      <input id="newUrl" placeholder="https://…">
+    </div>
+    <div class="vs">
+      <div>SIMILARITY<br>PREVIEW</div>
+      <div class="meter"><i id="meterFill"></i></div>
+      <div id="meterPct">—</div>
+    </div>
+    <div class="pane">
+      <h3>PRIOR SUBMISSIONS (1–5)</h3>
+      <div id="priors"></div>
+      <div class="row"><button class="btn ghost" id="addPrior">+ Add prior</button></div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn" id="previewBtn">Preview locally</button>
+    <button class="btn ghost" id="copyCallBtn">Copy onchain check() call</button>
+  </div>
+  <div class="verdict" id="previewBox">
+    <span class="stamp" id="previewStamp">PREVIEW</span>
+    <p id="previewText"></p>
+    <p class="mono" style="font-size:12.5px">Local preview only catches exact repeats and word overlap.
+    The binding verdict is the contract's: validators fetch the URLs, judge substance
+    (angle, structure, examples — not just wording) and must agree on the label.
+    Paste the copied call into any GenLayer client, or integrate the contract directly below.</p>
+    <div class="row">
+      <button class="btn ghost" id="shareBtn">Share this result on X</button>
+      <button class="btn ghost" id="copyResultBtn">Copy result text</button>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="samples">
+  <h2>REAL VERDICTS FROM THE LIVE CONTRACT</h2>
+  <div class="samples" id="sampleCards"></div>
+</section>
+
+<section class="panel">
+  <h2>PUBLIC USAGE — NO LOGIN, CHECK IT YOURSELF</h2>
+  <div class="stats" id="statGrid"></div>
+  <p style="color:var(--mut);line-height:1.7;margin-top:16px" id="statsNote"></p>
+</section>
+
+<div class="cols">
+<section class="panel">
+  <h2>INTEGRATE IT IN ONE CALL</h2>
+  <pre>// Any campaign / app / contract can gate entries:
+check(new_text, new_url, priors_json) -&gt; verdict
+  priors_json: [{"text": "...", "url": "..."}, ...]  // 1–5 priors
+  returns: "ORIGINAL" | "DERIVATIVE"
+         | "DUPLICATE" | "CANNOT_TELL"
+
+get_check(id)        -&gt; full record (JSON)
+list_checks(off, n)  -&gt; recent records (JSON)
+get_check_count()    -&gt; total checks
+get_stats()          -&gt; verdict breakdown (JSON)</pre>
+  <p style="color:var(--mut);line-height:1.7;margin-top:14px">
+  Exact repeats are caught deterministically before any LLM runs.
+  Unfetchable links degrade to CANNOT_TELL instead of bricking the check.
+  Consensus is on the verdict label only — score and reasoning are stored
+  for humans to audit, never forced into identical wording.</p>
+</section>
+<section class="panel">
+  <h2>WHY THIS EXISTS</h2>
+  <p style="color:var(--mut);line-height:1.75">
+  I have personally lost Originality points three times in creator
+  campaigns — not for copying, but because a scorer compared my entry's
+  structure against the whole field and I had no way to check before
+  submitting. Organizers have the mirror problem: duplicates and
+  paraphrases slip through, honest entries get flagged, and nobody can
+  audit the decision.</p>
+  <p style="color:var(--mut);line-height:1.75;margin-top:12px">
+  Originality is exactly the kind of subjective judgement intelligent
+  contracts exist for: fetch the evidence, reason about substance, and
+  make independent validators agree in public. One gate, reusable by
+  every campaign — instead of every campaign building its own black box.</p>
+</section>
+</div>
+</main>
+
+<footer id="foot"></footer>
+
+<script>
+"use strict";
+// Verified snapshot from Studionet e2e (see README/SUBMISSION for txs).
+var SNAPSHOT = {"contractAddress": "0x2170Cf50cAAC319eDD18bf1B0FF5B2865647CA5e", "teamWallet": "0xCF32857386C32a4048aD2817c639856b2C53F019 / 0xC9DaD9e14d41CB7e0B139EDB6aA4a2AD545832d5", "verifiedAt": "2026-12-28", "stats": {"total": 5, "ORIGINAL": 2, "DERIVATIVE": 1, "DUPLICATE": 2, "CANNOT_TELL": 0}, "records": [{"id": 3, "new_text": "My landlord banned space heaters, so I measured which room loses heat first on cold nights. It was the bathroom every single time, because the extractor fan never actually seals shut.", "new_url": "", "new_text_hash": "fnv1a32:76c0b3fa", "priors": [{"text": "I tracked my electricity bill for a month and the kettle was the real culprit, not the fridge. Morning tea cost more than the router running all night, and the washing machine barely showed up.", "url": ""}], "prior_count": 1, "verdict": "ORIGINAL", "similarity": 22, "matched_prior": 0, "reason": "The new submission investigates room heat loss caused by an unsealed bathroom extractor fan, rather than comparing appliances' electricity costs. The shared household-measurement setup does not amount to reusing the prior's core angle or argument.", "shared_elements": "First-person household measurement; identifying an unexpected source of energy loss or expense", "method": "validator-consensus", "checked_by": "0xC9DaD9e14d41CB7e0B139EDB6aA4a2AD545832d5", "checked_at": "2026-12-28T03:03:58.868818Z"}, {"id": 4, "new_text": "Everyone in my building blames the fridge for high power bills, so I bought a plug meter to settle it. The fridge was innocent. The kettle, boiled six times a day for one cup at a time, was the expensive habit. My fix was boring: a thermos flask, filled once in the morning. Bill dropped, tea stayed hot, argument over.", "new_url": "", "new_text_hash": "fnv1a32:9474d3a1", "priors": [{"text": "I tracked my electricity bill for a month and the kettle was the real culprit, not the fridge. Morning tea cost more than the router running all night, and the washing machine barely showed up.", "url": ""}], "prior_count": 1, "verdict": "DERIVATIVE", "similarity": 73, "matched_prior": 0, "reason": "The new submission reuses the core reveal that electricity tracking clears the fridge and identifies the tea kettle as the real cost culprit. The building dispute and thermos solution add detail but do not replace that central angle and argument chain.", "shared_elements": "Electricity-cost investigation; fridge wrongly blamed; kettle revealed as the culprit; tea-making habit", "method": "validator-consensus", "checked_by": "0xC9DaD9e14d41CB7e0B139EDB6aA4a2AD545832d5", "checked_at": "2026-12-28T03:06:20.950587Z"}, {"id": 1, "new_text": "After a month of watching my power bill, the kettle turned out to be the villain, not the fridge. Tea in the morning cost me more than the router running through the whole night, while the washing machine hardly registered.", "new_url": "", "new_text_hash": "fnv1a32:3e0a666c", "priors": [{"text": "I tracked my electricity bill for a month and the kettle was the real culprit, not the fridge. Morning tea cost more than the router running all night, and the washing machine barely showed up.", "url": ""}], "prior_count": 1, "verdict": "DUPLICATE", "similarity": 97, "matched_prior": 0, "reason": "The new submission repeats the same claims in the same order, with only minor wording changes. It adds no new angle or examples.", "shared_elements": "Month-long electricity tracking; kettle rather than fridge as culprit; morning tea costs more than overnight router use; washing machine barely registers", "method": "validator-consensus", "checked_by": "0xC9DaD9e14d41CB7e0B139EDB6aA4a2AD545832d5", "checked_at": "2026-12-28T03:02:20.275689Z"}, {"id": 0, "new_text": "I tracked my electricity bill for a month and the kettle was the real culprit, not the fridge. Morning tea cost more than the router running all night, and the washing machine barely showed up.", "new_url": "", "new_text_hash": "fnv1a32:aef0db98", "priors": [{"text": "I tracked my electricity bill for a month and the kettle was the real culprit, not the fridge. Morning tea cost more than the router running all night, and the washing machine barely showed up.", "url": ""}], "prior_count": 1, "verdict": "DUPLICATE", "similarity": 100, "matched_prior": 0, "reason": "Exact repeat of prior 0 (same text or same URL); judged deterministically, no LLM needed.", "shared_elements": "identical submission", "method": "exact-match", "checked_by": "0xC9DaD9e14d41CB7e0B139EDB6aA4a2AD545832d5", "checked_at": "2026-12-28T03:01:39.878007Z"}]};
+var CONTRACT = SNAPSHOT.contractAddress;
+var EXPLORER = "https://explorer-studio.genlayer.com/address/" + CONTRACT;
+
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function norm(s){return String(s||"").toLowerCase().replace(/\s+/g," ").trim()}
+
+/* ---- priors form ---- */
+var priorCount = 0;
+function addPrior(text, url){
+  if(priorCount >= 5) return;
+  priorCount++;
+  var d = document.createElement("div");
+  d.className = "prior";
+  d.innerHTML = '<h3>PRIOR ' + (priorCount-1) + '</h3>' +
+    '<textarea class="pText" placeholder="Paste a prior entry…">' + esc(text||"") + '</textarea>' +
+    '<label>OR ITS PUBLIC URL</label><input class="pUrl" placeholder="https://…" value="' + esc(url||"") + '">';
+  el("priors").appendChild(d);
+  el("addPrior").disabled = priorCount >= 5;
+}
+el("addPrior").onclick = function(){ addPrior("","") };
+addPrior("I tracked my electricity bill for a month and the kettle was the real culprit, not the fridge. Morning tea cost more than the router running all night, and the washing machine barely showed up.", "");
+
+function readPriors(){
+  var out = [], texts = document.querySelectorAll(".pText"), urls = document.querySelectorAll(".pUrl");
+  for(var i=0;i<texts.length;i++) out.push({text:texts[i].value, url:urls[i].value.trim()});
+  return out;
+}
+function wordOverlap(a,b){
+  var wa = {}, wb = {}, i, w;
+  norm(a).split(" ").forEach(function(x){ if(x.length>2) wa[x]=1 });
+  norm(b).split(" ").forEach(function(x){ if(x.length>2) wb[x]=1 });
+  var inter=0, union={};
+  for(w in wa){ union[w]=1; if(wb[w]) inter++ }
+  for(w in wb){ union[w]=1 }
+  var u = Object.keys(union).length;
+  return u ? Math.round(100*inter/u) : 0;
+}
+var lastResult = "";
+el("previewBtn").onclick = function(){
+  var nt = el("newText").value, nu = el("newUrl").value.trim(), priors = readPriors();
+  var stamp = el("previewStamp"), box = el("previewBox"), msg = "", label = "", pct = 0;
+  if(!norm(nt) && !nu){ label="CANNOT_TELL"; msg="Nothing to judge yet — paste your entry or its URL first. The contract rejects empty submissions the same way."; }
+  else{
+    var exact = -1, best = 0, bestIdx = -1;
+    priors.forEach(function(p,i){
+      if((norm(nt) && norm(nt)===norm(p.text)) || (nu && nu===p.url)) exact = i;
+      var o = wordOverlap(nt, p.text); if(o>best){best=o;bestIdx=i}
+    });
+    pct = exact>=0 ? 100 : best;
+    if(exact>=0){ label="DUPLICATE"; msg="Exact repeat of prior "+exact+" — the contract catches this deterministically, no LLM needed. Change the angle and examples, not just the words."; }
+    else if(best>=45){ label="DERIVATIVE?"; msg="Word overlap with prior "+bestIdx+" is "+best+"%. The onchain judge also weighs angle, structure and examples, so treat this as a warning to rework the entry's core, not a verdict."; }
+    else{ label="LOOKS ORIGINAL"; msg="Highest word overlap is "+best+"% (prior "+bestIdx+"). Same topic is fine — what matters onchain is whether your angle, structure and examples are your own."; }
+  }
+  stamp.textContent = label;
+  stamp.className = "stamp " + (label.indexOf("DUPLICATE")===0?"DUPLICATE":label.indexOf("DERIV")===0?"DERIVATIVE":label.indexOf("CANNOT")===0?"CANNOT_TELL":"ORIGINAL");
+  el("previewText").textContent = msg;
+  el("meterFill").style.height = pct + "%";
+  el("meterPct").textContent = pct + "%";
+  box.style.display = "block";
+  lastResult = "OriginalityGate preview: " + label + " (" + pct + "% similarity preview). " +
+    "Binding verdicts come from validator consensus on GenLayer. Contract: " + CONTRACT;
+};
+el("copyCallBtn").onclick = function(){
+  var call = 'check(\n  ' + JSON.stringify(el("newText").value) + ',\n  ' +
+    JSON.stringify(el("newUrl").value.trim()) + ',\n  ' +
+    JSON.stringify(JSON.stringify(readPriors())) + '\n)\n// contract: ' + CONTRACT + ' (Studionet)';
+  navigator.clipboard && navigator.clipboard.writeText(call);
+  el("copyCallBtn").textContent = "Copied ✓";
+  setTimeout(function(){ el("copyCallBtn").textContent = "Copy onchain check() call" }, 1600);
+};
+el("shareBtn").onclick = function(){
+  window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(lastResult || "Is your campaign entry actually original? Check before you submit."), "_blank");
+};
+el("copyResultBtn").onclick = function(){
+  navigator.clipboard && navigator.clipboard.writeText(lastResult);
+  el("copyResultBtn").textContent = "Copied ✓";
+  setTimeout(function(){ el("copyResultBtn").textContent = "Copy result text" }, 1600);
+};
+
+/* ---- one-click demo cases ---- */
+var CASES={
+ exact:"I tracked my electricity bill for a month and the kettle was the real culprit, not the fridge. Morning tea cost more than the router running all night, and the washing machine barely showed up.",
+ reword:"After a month of watching my power bill, the kettle turned out to be the villain, not the fridge. Tea in the morning cost me more than the router running through the whole night, while the washing machine hardly registered.",
+ fresh:"My landlord banned space heaters, so I measured which room loses heat first on cold nights. It was the bathroom every single time, because the extractor fan never actually seals shut."
+};
+document.querySelectorAll("[data-case]").forEach(function(b){b.onclick=function(){
+ el("newText").value=CASES[b.getAttribute("data-case")]; el("newUrl").value="";
+ document.getElementById("lab").scrollIntoView({behavior:"smooth"});
+ setTimeout(function(){el("previewBtn").click()},450);
+}});
+
+/* ---- sample verdicts + stats from verified snapshot ---- */
+var cards = "";
+SNAPSHOT.records.forEach(function(r){
+  var shown = r.new_url ? r.new_url : r.new_text;
+  cards += '<div class="card">' +
+    '<span class="stamp ' + esc(r.verdict) + '">' + esc(r.verdict) + '</span>' +
+    '<p class="q">“' + esc(shown.slice(0,180)) + (shown.length>180?"…":"") + '”</p>' +
+    '<div class="sim"><i style="width:' + r.similarity + '%"></i></div>' +
+    '<p class="mono" style="font-size:12.5px">similarity ' + r.similarity + '% · closest prior ' +
+      (r.matched_prior<0?"none":r.matched_prior) + ' · ' + esc(r.method) + '</p>' +
+    '<p>' + esc(r.reason) + '</p>' +
+    (r.shared_elements ? '<p>Shared: ' + esc(r.shared_elements) + '</p>' : '') +
+    '<p class="mono" style="font-size:12px">check #' + r.id + ' · ' + esc(r.checked_at) + '</p></div>';
+});
+el("sampleCards").innerHTML = cards || "<p>No checks yet.</p>";
+
+var s = SNAPSHOT.stats;
+el("statGrid").innerHTML =
+  [["CHECKS RUN", s.total], ["ORIGINAL", s.ORIGINAL], ["DERIVATIVE", s.DERIVATIVE],
+   ["DUPLICATE", s.DUPLICATE], ["CANNOT TELL", s.CANNOT_TELL]]
+  .map(function(x){ return '<div class="stat"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>' }).join("");
+el("statsNote").innerHTML =
+  "Snapshot verified on Studionet " + esc(SNAPSHOT.verifiedAt) +
+  " — read it live yourself: contract <a href=\"" + EXPLORER + "\">" + CONTRACT + "</a> " +
+  "(<span class=\"mono\">get_stats()</span> / <span class=\"mono\">list_checks(0, 10)</span>). " +
+  "Team / deployer wallet declared for usage reporting: <span class=\"mono\">" + esc(SNAPSHOT.teamWallet) + "</span> " +
+  "— checks from that wallet are ours and excluded from any usage claim. Studionet state is temporary and may reset.";
+el("foot").innerHTML =
+  "OriginalityGate · intelligent-contract primitive on GenLayer Studionet · " +
+  "contract <a href=\"" + EXPLORER + "\">" + CONTRACT + "</a><br>" +
+  "No funds held, nobody paid, no appeal queue — one reusable originality gate for creator campaigns. " +
+  "Verdicts are validator consensus on substance; the local preview on this page is not a verdict.";
+</script>
+</body></html>

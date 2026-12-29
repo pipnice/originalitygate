@@ -1,0 +1,7 @@
+node_modules/
+.temp-account.json
+deploy-tx.json
+__pycache__/
+
+*.bak
+__pycache__/
